@@ -5,3 +5,7 @@ export interface Todo {
   completed: boolean;
 }
 
+export type RootStackParamList = {
+  Home: undefined;
+  TodoDetail: { todoId: string };
+};
