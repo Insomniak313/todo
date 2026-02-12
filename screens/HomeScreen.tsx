@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
@@ -26,53 +26,78 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [inputText, setInputText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const handleAddTodo = () => {
+  const handleAddTodo = useCallback(() => {
     if (inputText.trim() === '') {
       Alert.alert('Erreur', 'Veuillez entrer une tâche');
       return;
     }
     addTodo(inputText.trim());
     setInputText('');
-  };
+  }, [inputText, addTodo]);
 
-  const handleDeleteTodo = (id: string) => {
-    Alert.alert('Supprimer', 'Voulez-vous vraiment supprimer cette tâche ?', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => deleteTodo(id),
-      },
-    ]);
-  };
+  const handleDeleteTodo = useCallback(
+    (id: string) => {
+      Alert.alert('Supprimer', 'Voulez-vous vraiment supprimer cette tâche ?', [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: () => deleteTodo(id) },
+      ]);
+    },
+    [deleteTodo]
+  );
 
-  const startEditing = (todo: Todo) => {
+  const startEditing = useCallback((todo: Todo) => {
     setEditingId(todo.id);
     setInputText(todo.text);
-  };
+  }, []);
 
-  const saveEdit = () => {
+  const cancelEdit = useCallback(() => {
+    setEditingId(null);
+    setInputText('');
+  }, []);
+
+  const saveEdit = useCallback(() => {
     if (inputText.trim() === '' || !editingId) {
       Alert.alert('Erreur', 'Le texte ne peut pas être vide');
       return;
     }
     updateTodo(editingId, inputText.trim());
-    cancelEdit();
-  };
-
-  const cancelEdit = () => {
     setEditingId(null);
     setInputText('');
-  };
+  }, [inputText, editingId, updateTodo]);
 
-  const handleSubmit = () => {
-    if (editingId) saveEdit();
-    else handleAddTodo();
-  };
+  const handleSubmit = useCallback(() => {
+    if (editingId) {
+      saveEdit();
+    } else {
+      handleAddTodo();
+    }
+  }, [editingId, saveEdit, handleAddTodo]);
 
-  const goToDetail = (todo: Todo) => {
-    navigation.navigate('TodoDetail', { todoId: todo.id });
-  };
+  const goToDetail = useCallback(
+    (todo: Todo) => {
+      navigation.navigate('TodoDetail', { todoId: todo.id });
+    },
+    [navigation]
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: Todo }) => (
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={() => goToDetail(item)}
+      >
+        <TodoItem
+          item={item}
+          onToggle={toggleTodo}
+          onEdit={startEditing}
+          onDelete={handleDeleteTodo}
+        />
+      </TouchableOpacity>
+    ),
+    [goToDetail, toggleTodo, startEditing, handleDeleteTodo]
+  );
+
+  const keyExtractor = useCallback((item: Todo) => item.id, []);
 
   const completedCount = todos.filter((t) => t.completed).length;
 
@@ -95,20 +120,11 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       ) : (
         <FlatList
           data={todos}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => goToDetail(item)}
-            >
-              <TodoItem
-                item={item}
-                onToggle={toggleTodo}
-                onEdit={startEditing}
-                onDelete={handleDeleteTodo}
-              />
-            </TouchableOpacity>
-          )}
-          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={5}
           style={styles.list}
           contentContainerStyle={styles.listContent}
         />

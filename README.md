@@ -40,6 +40,21 @@ Scannez le QR code avec l'application Expo Go pour voir l'app sur votre téléph
 
 Tous les styles sont définis avec `StyleSheet.create()` pour des performances optimales.
 
+## 🧪 Tests 
+
+```bash
+npm test
+```
+
+- **Store** : `store/useTodoStore.ts` (logique inline + persist AsyncStorage)
+- **Tests** : `__tests__/store/useTodoStore.test.ts` — AsyncStorage est mocké, l’état est réinitialisé dans `beforeEach`, les actions sont appelées via `useTodoStore.getState()`.
+- Config : Jest avec le preset `jest-expo` (voir `package.json`)
+
+## ⚡ Optimisations
+
+- **useCallback** dans `HomeScreen` pour les handlers passés aux enfants (références stables).
+- **FlatList** : `initialNumToRender={10}`, `maxToRenderPerBatch={10}`, `windowSize={5}`, et `renderItem` / `keyExtractor` mémoïsés pour de meilleures perfs sur de longues listes.
+
 ## 📖 Ressources utiles
 
 - [Documentation React Native](https://reactnative.dev/docs/getting-started)
