@@ -11,14 +11,18 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from '../types';
-import { useTodos } from '../context/TodoContext';
+import { useTodoStore } from '../store/useTodoStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TodoDetail'>;
 
 export function TodoDetailScreen({ route, navigation }: Props) {
   const { todoId } = route.params;
-  const { getTodoById, toggleTodo, updateTodo, deleteTodo } = useTodos();
-  const todo = getTodoById(todoId);
+  const todo = useTodoStore((state) =>
+    state.todos.find((t) => t.id === todoId)
+  );
+  const toggleTodo = useTodoStore((state) => state.toggleTodo);
+  const updateTodo = useTodoStore((state) => state.updateTodo);
+  const deleteTodo = useTodoStore((state) => state.deleteTodo);
 
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState('');

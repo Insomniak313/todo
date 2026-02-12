@@ -2,7 +2,6 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from './types';
-import { TodoProvider } from './context/TodoContext';
 import { HomeScreen } from './screens/HomeScreen';
 import { TodoDetailScreen } from './screens/TodoDetailScreen';
 
@@ -10,8 +9,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
   return (
-    <TodoProvider>
-      <NavigationContainer>
+    <NavigationContainer>
         <Stack.Navigator
           initialRouteName="Home"
           screenOptions={{
@@ -32,6 +30,5 @@ export default function App() {
           />
         </Stack.Navigator>
       </NavigationContainer>
-    </TodoProvider>
   );
 }

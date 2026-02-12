@@ -11,7 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { Todo, RootStackParamList } from '../types';
-import { useTodos } from '../context/TodoContext';
+import { useTodoStore } from '../store/useTodoStore';
 import { TodoItem } from '../components/TodoItem';
 import { TodoInput } from '../components/TodoInput';
 import { EmptyState } from '../components/EmptyState';
@@ -22,7 +22,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
-  const { todos, addTodo, toggleTodo, updateTodo, deleteTodo } = useTodos();
+  const { todos, addTodo, toggleTodo, updateTodo, deleteTodo } = useTodoStore();
   const [inputText, setInputText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
